@@ -16,14 +16,17 @@ def save_memory(memory):
     with open(MEMORY_FILE, "w") as f:
         json.dump(memory, f, indent=2)
 def search_web(query):
-    with DDGS() as ddgs:
-        results = ddgs.text(query, max_results=3)
-        if results:
-            output = ""
-            for r in results:
-                output += f"- {r['title']}: {r['body']}\n"
-            return output
-        return "No results found."
+    try:
+        with DDGS() as ddgs:
+            results = ddgs.text(query, max_results=3)
+            if results:
+                output = ""
+                for r in results:
+                    output += f"- {r['title']}: {r['body']}\n"
+                return output
+            return "No results found."
+    except Exception:
+        return "Web search unavailable right now."
 
 memory = load_memory()
 def think(question, memory):
