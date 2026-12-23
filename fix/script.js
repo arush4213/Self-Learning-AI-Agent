@@ -1,0 +1,56 @@
+const chatBox = document.getElementById("chat-box");
+const userInput = document.getElementById("user-input");
+const sendBtn = document.getElementById("send-btn");
+const clearBtn = document.getElementById("clear-btn");
+const memoryList = document.getElementById("memory-list");
+
+function addMessage(text, sender) {
+    const msg = document.createElement("div")
+    msg.className = 'message ${sender === "user" ? "user-msg" : "agent-msg}';
+    msg.textContent = text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function addThought(thought) {
+    const box = document.createElement("div");
+    box.className = "thought-box";
+    box.textContent = text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function updateMemory(memory) {
+    memoryList.innerHTML = "";
+    memory.forEach((m, i) => {
+        const div = document.createElement("div");
+        div.textContent = `${i + 1}. ${m}`;
+        memoryList.appendChild(div);
+    });
+}
+
+async function sendMessage() {
+    const message = userInput.ariaValueMax.trim();
+    if (!message) return;
+    addMessage(message, "user");
+    userInput.value = "";
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+    });
+    const data = await response.json();
+    addThought(data.thought);
+    addMessage(data.answer, "agent");
+    updateMemory(data.memory);
+}
+
+sendBtn.addEventListener("click", sendMessage);
+userInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendMessage();
+});
+
+clearBtn.addEventListener("click", async () => {
+    await fetch("/clear_memory", { method: "POST" });
+    memoryList.innerHTML = "";
+});
