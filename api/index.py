@@ -1,20 +1,28 @@
+from flask import Flask, render_template, request, jsonify
 import os
-import json
 from dotenv import load_dotenv
 from google import genai
 from ddgs import DDGS
+from upstash_redis import Redis
 
 load_dotenv()
+
+app = Flask(__name__, template_folder="../chat", static_folder="../fix")
 client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
-MEMORY_FILE = "memory.json"
+redis = Redis(
+    url=os.getenv("UPSTASH_REDIS_REST_URL"),
+    token=os.getenv("UPSTASH_REDIS_REST_TOKEN")
+)
+
+MEMORY_KEY = "agent_memory"
 def load_memory():
-    if os.path.exists(MEMORY_FILE):
-        with open(MEMORY_FILE, "r") as f:
-            return json.load(f)
+    data = redis.get(MEMORY_KEY)
+    if data:
+        return eval(data)
     return []
 def save_memory(memory):
-    with open(MEMORY_FILE, "w") as f:
-        json.dump(memory, f, indent=2)
+    redis.set(MEMORY_KEY, str(memory))
+
 def search_web(query):
     try:
         with DDGS() as ddgs:
@@ -23,30 +31,27 @@ def search_web(query):
                 output = ""
                 for r in results:
                     output += f"- {r['title']}: {r['body']}\n"
-                return output
-            return "No results found."
+                    return output
+                return "No results found."
     except Exception:
         return "Web search unavailable right now."
 
-memory = load_memory()
 def think(question, memory):
     memory_context = "\n".join(memory) if memory else "No previous memory."
     search_results = search_web(question)
     prompt = f"""You are a self-learning AI agent.
-
+    
 Your memory from previous interactions:
 {memory_context}
-
 Real-time web search results for this question:
-{search_results}
-
+(search_results)
 Current question: {question}
 
 Think step by step:
-1. What do I already know about this from memory?
+1. What do I already know about this from memeory?
 2. What do the web search results tell me?
 3. What is the best answer combining memory and search results?
-4. What should I remember for future questions?
+4. What should I remember for future question?
 
 Format your response as:
 THOUGHT: your thinking process
@@ -58,6 +63,7 @@ REMEMBER: what to store in memory
         contents=prompt
     )
     return response.text
+
 def parse_response(response):
     thought, answer, remember = "", "", ""
     current = None
@@ -82,33 +88,25 @@ def parse_response(response):
     if current == "remember":
         remember = " ".join(buffer).strip()
     return thought, answer, remember
-def run_agent(question):
-    print(f"\n{'='*50}")
-    print(f"QUESTION: {question}")
-    print(f"{'='*50}")
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    data = request.get_json()
+    question = data.get("message", "")
+    memory = load_memory()
     response = think(question, memory)
     thought, answer, remember = parse_response(response)
-    print(f"\nTHOUGHT: {thought}")
-    print(f"ANSWER: {answer}")
-    print(f"REMEMBER: {remember}")
     if remember:
         memory.append(f"Q: {question} -> {remember}")
         save_memory(memory)
-    return answer
-print("\n Self-Learning AI Agent")
-print("Type 'quit' to exit | Type 'memory' to see what I remember\n")
-while True:
-    question = input("You: ").strip()
-    if question.lower() == "quit":
-        print("Goodbye!")
-        break
-    elif question.lower() == "memory":
-        if memory:
-            print("\n Current Memory:")
-            for i, m in enumerate(memory, 1):
-                print(f"{i}. {m}")
-            print()
-        else:
-            print("No memory yet.\n")
-    elif question:
-        run_agent(question)
+
+    return jsonify({ "thought": thought, "answer": answer, "memory": memory })
+
+@app.route("/clear_memory", methods=["POST"])
+def clear_memory():
+    save_memory([])
+    return jsonify({"status": "cleared"})
