@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function addMessage(text, sender) {
         const msg = document.createElement("div");
         msg.className = `message ${sender === "user" ? "user-msg" : "agent-msg"}`;
+        const formatted = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
         msg.textContent = text;
         chatBox.appendChild(msg);
         chatBox.scrollTop = chatBox.scrollHeight;
