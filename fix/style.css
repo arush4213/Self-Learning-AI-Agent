@@ -15,7 +15,7 @@ body {
 }
 
 h2, h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Stack Sans Headline', sans-serif;
     letter-spacing: 0.3px;
     font-weight: 700;
 }
@@ -77,12 +77,11 @@ h2, h3 {
     padding: 10px;
     background-color: transparent;
     color: #D8DADE;
-    border: 1px solid #44495400;
     border: 1px solid #454b58;
     border-radius: 8px;
     cursor: pointer;
     font-size: 13px;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Stack Sans Headline', sans-serif;
     font-weight: 500;
     letter-spacing: 0.3px;
     transition: all 0.2s ease;
