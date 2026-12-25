@@ -1,9 +1,3 @@
-const chatBox = document.getElementById("chat-box");
-const userInput = document.getElementById("user-input");
-const sendBtn = document.getElementById("send-btn");
-const clearBtn = document.getElementById("clear-btn");
-const memoryList = document.getElementById("memory-list");
-
 document.addEventListener("DOMContentLoaded", () => {
     const chatBox = document.getElementById("chat-box");
     const userInput = document.getElementById("user-input");
@@ -15,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const msg = document.createElement("div");
         msg.className = `message ${sender === "user" ? "user-msg" : "agent-msg"}`;
         const formatted = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-        msg.textContent = text;
+        msg.innerHTML = formatted;
         chatBox.appendChild(msg);
         chatBox.scrollTop = chatBox.scrollHeight;
     }
