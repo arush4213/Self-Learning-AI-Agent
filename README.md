@@ -51,3 +51,7 @@ Personal project (can msg me ideas & bug reports)
 ## License
 
 MIT License: `LICENSE`
+
+## AI declaration
+
+AI was used for debugging. Used copilot to debug package version conflicts between LangChain and Google's Gemini SDK.
