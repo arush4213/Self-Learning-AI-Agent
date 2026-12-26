@@ -29,12 +29,14 @@ def search_web(query):
             results = ddgs.text(query, max_results=3)
             if results:
                 output = ""
+                sources = []
                 for r in results:
                     output += f"- {r['title']}: {r['body']}\n"
-                    return output
-                return "No results found."
+                    sources.append({"title": r['title'], "url": r['href']})
+                    return output, sources
+                return "No results found.", []
     except Exception:
-        return "Web search unavailable right now."
+        return "Web search unavailable right now.", []
 
 def think(question, memory):
     memory_context = "\n".join(memory) if memory else "No previous memory."
@@ -62,7 +64,7 @@ REMEMBER: what to store in memory
         model="gemini-3.5-flash-lite",
         contents=prompt
     )
-    return response.text
+    return response.text, sources
 
 def parse_response(response):
     thought, answer, remember = "", "", ""
@@ -104,7 +106,7 @@ def chat():
         memory.append(f"Q: {question} -> {remember}")
         save_memory(memory)
 
-    return jsonify({ "thought": thought, "answer": answer, "memory": memory })
+    return jsonify({ "thought": thought, "answer": answer, "memory": memory, "sources": sources })
 
 @app.route("/clear_memory", methods=["POST"])
 def clear_memory():

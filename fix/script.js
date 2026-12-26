@@ -37,6 +37,13 @@ document.addEventListener("DOMContentLoaded", () => {
         addMessage(message, "user");
         userInput.value = "";
 
+        const thinkingBox = document.createElement("div");
+        thinkingBox.className = "thought-box";
+        thinkingBox.id = "thinking-indicator";
+        thinkingBox.textContent = "Agent is thinking..."
+        chatBox.appendChild(thinkingBox);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
         const response = await fetch("/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -44,6 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         const data = await response.json();
+        document.getElementById("thinking-indicator").remove();
         addThought(data.thought);
         addMessage(data.answer, "agent");
         updateMemory(data.memory);
