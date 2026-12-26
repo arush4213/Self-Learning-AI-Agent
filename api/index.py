@@ -101,21 +101,27 @@ def home():
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    data = request.get_json()
-    question = data.get("message", "")
-    memory = load_memory()
-    response, sources = think(question, memory)
-    thought, answer, remember = parse_response(response)
-    if remember:
-        memory.append(f"Q: {question} -> {remember}")
-        save_memory(memory)
+    try:
+        data = request.get_json()
+        question = data.get("message", "")
+        memory = load_memory()
+        response, sources = think(question, memory)
+        thought, answer, remember = parse_response(response)
+        if remember:
+            memory.append(f"Q: {question} -> {remember}")
+            save_memory(memory)
 
-    return jsonify({
-        "thought": thought,
-        "answer": answer,
-        "memory": memory,
-        "sources": sources
-    })
+        return jsonify({
+            "thought": thought,
+            "answer": answer,
+            "memory": memory,
+            "sources": sources
+        })
+    except Exception as e:
+        return jsonify({
+            "error": True,
+            "message": "The agent is currently overloaded or facing an issue. Please try again in a moment."
+        }), 500
 
 @app.route("/clear_memory", methods=["POST"])
 def clear_memory():

@@ -31,19 +31,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function sendMessage() {
-        const message = userInput.value.trim();
-        if (!message) return;
+    const message = userInput.value.trim();
+    if (!message) return;
 
-        addMessage(message, "user");
-        userInput.value = "";
+    addMessage(message, "user");
+    userInput.value = "";
 
-        const thinkingBox = document.createElement("div");
-        thinkingBox.className = "thought-box";
-        thinkingBox.id = "thinking-indicator";
-        thinkingBox.textContent = "Agent is thinking..."
-        chatBox.appendChild(thinkingBox);
-        chatBox.scrollTop = chatBox.scrollHeight;
+    const thinkingBox = document.createElement("div");
+    thinkingBox.className = "thought-box";
+    thinkingBox.id = "thinking-indicator";
+    thinkingBox.textContent = "Agent is thinking...";
+    chatBox.appendChild(thinkingBox);
+    chatBox.scrollTop = chatBox.scrollHeight;
 
+    try {
         const response = await fetch("/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -51,13 +52,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         const data = await response.json();
+
         document.getElementById("thinking-indicator").remove();
+
+        if (data.error) {
+            addMessage(data.message, "agent");
+            return;
+        }
+
         addThought(data.thought);
         addMessage(data.answer, "agent");
         addSources(data.sources);
         updateMemory(data.memory);
+    } catch (err) {
+        document.getElementById("thinking-indicator").remove();
+        addMessage("Connection issue — please check your internet and try again.", "agent");
     }
-
+}
     function addSources(sources) {
         if (!sources || sources.length === 0) return;
         const sourceBox = document.createElement("div");
