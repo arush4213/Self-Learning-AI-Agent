@@ -39,7 +39,7 @@ An AI assistant built in Python using Google's Gemini API, with persistent memor
 * Web search can rate-limit if you fire questions too fast.
 * No persona/specialization built in on purpose.
 
-## Contributing
+## Notes
 
 Personal project (can msg me ideas & bug reports)
 
