@@ -239,3 +239,30 @@ h2, h3 {
 .sources-box a:hover {
     text-decoration: underline;
 }
+
+.about-section {
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.about-text {
+    font-size: 11px;
+    color: #6b6f78;
+    margin-bottom: 6px;
+}
+
+.about-links {
+    display: flex;
+    gap: 12px;
+}
+
+.about-links a {
+    font-size: 11px;
+    color: #A8ACB4;
+    text-decoration: none;
+}
+
+.about-links a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
