@@ -54,7 +54,19 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("thinking-indicator").remove();
         addThought(data.thought);
         addMessage(data.answer, "agent");
+        addSources(data.sources);
         updateMemory(data.memory);
+    }
+
+    function addSources(sources) {
+        if (!sources || sources.length === 0) return;
+        const sourceBox = document.createElement("div");
+        sourceBox.className = "sources-box";
+        sourceBox.innerHTML = "Sources: " + sources.map(s => 
+        `<a href="${s.url}" target="_blank">${s.title}</a>`
+    ).join(" · ");
+    chatBox.appendChild(sourceBox);
+    chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     sendBtn.addEventListener("click", sendMessage);

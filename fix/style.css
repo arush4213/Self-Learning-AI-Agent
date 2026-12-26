@@ -223,3 +223,19 @@ h2, h3 {
     position: relative;
     z-index: 1;
 }
+
+.sources-box {
+    font-size: 11px;
+    color: #8a8a8a;
+    margin-bottom: 16px;
+    padding: 0 4px;
+}
+
+.sources-box a {
+    color: #030F42;
+    text-decoration: none;
+}
+
+.sources-box a:hover {
+    text-decoration: underline;
+}

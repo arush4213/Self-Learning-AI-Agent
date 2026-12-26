@@ -15,11 +15,13 @@ redis = Redis(
 )
 
 MEMORY_KEY = "agent_memory"
+
 def load_memory():
     data = redis.get(MEMORY_KEY)
     if data:
         return eval(data)
     return []
+
 def save_memory(memory):
     redis.set(MEMORY_KEY, str(memory))
 
@@ -33,27 +35,29 @@ def search_web(query):
                 for r in results:
                     output += f"- {r['title']}: {r['body']}\n"
                     sources.append({"title": r['title'], "url": r['href']})
-                    return output, sources
-                return "No results found.", []
+                return output, sources
+            return "No results found.", []
     except Exception:
         return "Web search unavailable right now.", []
 
 def think(question, memory):
     memory_context = "\n".join(memory) if memory else "No previous memory."
-    search_results = search_web(question)
+    search_results, sources = search_web(question)
     prompt = f"""You are a self-learning AI agent.
-    
+
 Your memory from previous interactions:
 {memory_context}
+
 Real-time web search results for this question:
-(search_results)
+{search_results}
+
 Current question: {question}
 
 Think step by step:
-1. What do I already know about this from memeory?
+1. What do I already know about this from memory?
 2. What do the web search results tell me?
 3. What is the best answer combining memory and search results?
-4. What should I remember for future question?
+4. What should I remember for future questions?
 
 Format your response as:
 THOUGHT: your thinking process
@@ -100,13 +104,18 @@ def chat():
     data = request.get_json()
     question = data.get("message", "")
     memory = load_memory()
-    response = think(question, memory)
+    response, sources = think(question, memory)
     thought, answer, remember = parse_response(response)
     if remember:
         memory.append(f"Q: {question} -> {remember}")
         save_memory(memory)
 
-    return jsonify({ "thought": thought, "answer": answer, "memory": memory, "sources": sources })
+    return jsonify({
+        "thought": thought,
+        "answer": answer,
+        "memory": memory,
+        "sources": sources
+    })
 
 @app.route("/clear_memory", methods=["POST"])
 def clear_memory():
