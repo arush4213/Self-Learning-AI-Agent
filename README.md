@@ -1,6 +1,8 @@
 # Self-Learning AI Agent
 
 An AI assistant built in Python using Google's Gemini API, with persistent memory (supposed to get smarter the more you talk to it). Started as a simple terminal script, broke about 15 times from version conflicts, got rebuilt from scratch, then rebuilt AGAIN when I decided streamlit wasn't "serious" enough and moved the whole thing to Flask + Vercel.
+<img width="2880" height="1532" alt="image" src="https://github.com/user-attachments/assets/2866c970-8516-4feb-9df8-b41f6b72e019" />
+
 
 ## Features
 
